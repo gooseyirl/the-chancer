@@ -109,7 +109,7 @@ class TableSeatingView(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         val tableW = min(w * 0.34f, 130f * d)
         // Room above the top seat for its chip and "First" badge, and below the bottom one for its name.
-        val top = 78f * d
+        val top = 92f * d
         tableRect.set((w - tableW) / 2, top, (w + tableW) / 2, h - top)
         val off = 30f * d
         seatPath.set(tableRect.left - off, tableRect.top - off, tableRect.right + off, tableRect.bottom + off)
