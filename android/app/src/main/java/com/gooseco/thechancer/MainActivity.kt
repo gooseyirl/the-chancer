@@ -44,6 +44,18 @@ class MainActivity : AppCompatActivity() {
         get() = prefs.getInt("players", 4).coerceIn(Game.MIN_PLAYERS, Game.MAX_PLAYERS)
         set(value) = prefs.edit().putInt("players", value).apply()
 
+    /** Where everyone sits, first seat first (player numbers), fitted to the player count. */
+    private var savedSeating: List<Int>
+        get() = Game.fitSeating(
+            prefs.getString("order", "").orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() },
+            savedPlayers,
+        )
+        set(value) = prefs.edit().putString("order", value.joinToString(",")).apply()
+
+    private var hintsOn: Boolean
+        get() = prefs.getBoolean("hints", false)
+        set(value) = prefs.edit().putBoolean("hints", value).apply()
+
     /** The name a player chose on the menu, or "Player N". */
     private fun name(player: Int): String =
         prefs.getString("name_$player", null)?.trim()?.takeIf { it.isNotEmpty() }
@@ -81,6 +93,7 @@ class MainActivity : AppCompatActivity() {
             accusedCard.setOnClickListener { revealChancer() }
             playAgainButton.setOnClickListener { newGame() }
             menuButton.setOnClickListener { toMenu() }
+            seatsButton.setOnClickListener { editSeating() }
         }
         render()
     }
@@ -91,6 +104,10 @@ class MainActivity : AppCompatActivity() {
         fewerButton.setOnClickListener { savedPlayers -= 1; showCount() }
         moreButton.setOnClickListener { savedPlayers += 1; showCount() }
         startButton.setOnClickListener { newGame() }
+        seatingMenuButton.setOnClickListener { editSeating() }
+        hintsSwitch.isChecked = hintsOn
+        hintsSwitch.setOnCheckedChangeListener { _, on -> hintsOn = on }
+        hintsRow.setOnClickListener { hintsSwitch.toggle() }
         howToButton.setOnClickListener {
             MaterialAlertDialogBuilder(this@MainActivity)
                 .setTitle(R.string.how_to_play_title)
@@ -133,9 +150,10 @@ class MainActivity : AppCompatActivity() {
             getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(it.windowToken, 0)
         }
         val n = savedPlayers
-        // The discussion opener moves on by one each round (random for the first).
-        val starter = (game ?: lastGame)?.let { Game.nextStarter(it.firstSpeaker, n) }
-        game = Game(n, starter = starter)
+        val seating = savedSeating
+        // The discussion opener moves on one seat each round (random for the first).
+        val starter = (game ?: lastGame)?.let { Game.nextStarter(it.firstSpeaker, seating) }
+        game = Game(n, starter = starter, order = seating, hints = hintsOn)
         revealed = false
         render()
     }
@@ -144,6 +162,22 @@ class MainActivity : AppCompatActivity() {
         lastGame = game ?: lastGame
         game = null
         render()
+    }
+
+    /** Drag players into their seats. Mid-round, turns already taken stay taken. */
+    private fun editSeating() {
+        val g = game
+        val order = g?.order ?: savedSeating
+        SeatingDialog.show(
+            this,
+            order,
+            name = ::name,
+            done = { p -> g?.hadTurn(p) == true },
+        ) { newOrder ->
+            savedSeating = newOrder
+            g?.reorder(newOrder)
+            render()
+        }
     }
 
     private fun confirmQuit() {
@@ -177,7 +211,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         nextButton.setOnClickListener {
-            game?.nextPlayer()
+            game?.passOn()
             render()
         }
     }
@@ -193,7 +227,8 @@ class MainActivity : AppCompatActivity() {
                         revealCard.setBackgroundResource(R.drawable.card_chancer)
                         cardSmall.text = name(g.currentPlayer)
                         cardBig.text = getString(R.string.you_are_the_chancer)
-                        cardDetail.text = getString(R.string.chancer_hint)
+                        cardDetail.text = card.hint?.let { getString(R.string.chancer_hint_n, it) }
+                            ?: getString(R.string.chancer_hint)
                         listOf(cardSmall, cardBig, cardDetail).forEach { it.setTextColor(0xFFFFFFFF.toInt()) }
                     }
                     is Card.Topic -> {
@@ -228,6 +263,7 @@ class MainActivity : AppCompatActivity() {
     private fun render() {
         val g = game
         backDuringGame.isEnabled = g != null && g.phase != Game.Phase.RESULT
+        binding.seatsButton.visibility = if (g != null) View.VISIBLE else View.GONE
         if (g == null) {
             show(binding.setupScreen)
             showCount()
@@ -254,10 +290,11 @@ class MainActivity : AppCompatActivity() {
         revealPlayer.text = name(g.currentPlayer)
         showCard(false)
         nextButton.isEnabled = g.currentHasSeen
-        nextButton.text = if (g.currentPlayer == g.playerCount) {
+        val next = g.nextPlayer
+        nextButton.text = if (next == null) {
             getString(R.string.everyone_ready)
         } else {
-            getString(R.string.pass_to, name(g.currentPlayer + 1))
+            getString(R.string.pass_to, name(next))
         }
         show(revealScreen)
     }
@@ -265,16 +302,17 @@ class MainActivity : AppCompatActivity() {
     private fun renderVote(g: Game) = with(binding) {
         val voter = g.currentPlayer
         voteTitle.text = getString(if (g.isRunoff) R.string.runoff_title else R.string.vote_title, name(voter))
-        voteBody.text = if (voter == g.playerCount) {
+        val next = g.nextPlayer
+        voteBody.text = if (next == null) {
             getString(R.string.vote_body_last)
         } else {
-            getString(R.string.vote_body, name(voter + 1))
+            getString(R.string.vote_body, name(next))
         }
         undoButton.visibility = if (g.canUndoVote) View.VISIBLE else View.INVISIBLE
 
         voteGrid.removeAllViews()
         val gap = (6 * resources.displayMetrics.density).toInt()
-        for (p in 1..g.playerCount) {
+        for (p in g.order) {
             val canPick = p in g.choicesFor(voter)
             if (g.isRunoff && p !in g.candidates) continue
             val button = layoutInflater.inflate(R.layout.player_button, voteGrid, false) as MaterialButton

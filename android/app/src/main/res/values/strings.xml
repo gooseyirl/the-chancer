@@ -60,4 +60,16 @@
     <string name="quit_body">The round will be lost and you\'ll go back to the menu.</string>
     <string name="quit_yes">End game</string>
     <string name="quit_no">Keep playing</string>
+
+    <string name="seating_button">Seats</string>
+    <string name="seating_menu_button">Seating order</string>
+    <string name="seating_title">Seating order</string>
+    <string name="seating_body">Drag players into the order they\'re sitting in. The phone goes round in this order. Everyone keeps their role.</string>
+    <string name="seating_done">Done</string>
+    <string name="seating_drag">Drag to move</string>
+    <string name="seating_had_turn">Had their turn</string>
+
+    <string name="hints_label">Chancer hints</string>
+    <string name="hints_body">Give the Chancer a very vague clue, like \"Something you might eat\".</string>
+    <string name="chancer_hint_n">Hint: %1$s</string>
 </resources>
