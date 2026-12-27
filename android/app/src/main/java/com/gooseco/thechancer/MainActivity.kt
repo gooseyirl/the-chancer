@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.GridLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -13,11 +15,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import com.gooseco.thechancer.databinding.ActivityMainBinding
 import com.gooseco.thechancer.game.Card
 import com.gooseco.thechancer.game.Game
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputLayout
 
 /**
  * The whole app: a menu, then one round of the game. Each phase of [Game] has
@@ -37,6 +41,11 @@ class MainActivity : AppCompatActivity() {
         get() = prefs.getInt("players", 4).coerceIn(Game.MIN_PLAYERS, Game.MAX_PLAYERS)
         set(value) = prefs.edit().putInt("players", value).apply()
 
+    /** The name a player chose on the menu, or "Player N". */
+    private fun name(player: Int): String =
+        prefs.getString("name_$player", null)?.trim()?.takeIf { it.isNotEmpty() }
+            ?: getString(R.string.player_n, player)
+
     private val screens by lazy {
         with(binding) {
             listOf(setupScreen, revealScreen, discussScreen, voteScreen, tieScreen, resultScreen)
@@ -54,7 +63,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
             insets
         }
@@ -94,9 +103,32 @@ class MainActivity : AppCompatActivity() {
         playerCount.text = n.toString()
         fewerButton.isEnabled = n > Game.MIN_PLAYERS
         moreButton.isEnabled = n < Game.MAX_PLAYERS
+        showNameFields(n)
+    }
+
+    /** One text field per player, saved as it is typed. Empty means "Player N". */
+    private fun showNameFields(n: Int) = with(binding) {
+        while (nameList.childCount > n) nameList.removeViewAt(nameList.childCount - 1)
+        while (nameList.childCount < n) {
+            val player = nameList.childCount + 1
+            val field = layoutInflater.inflate(R.layout.name_field, nameList, false) as TextInputLayout
+            field.hint = getString(R.string.player_n, player)
+            val edit = field.editText!!
+            edit.setText(prefs.getString("name_$player", ""))
+            edit.doAfterTextChanged { prefs.edit().putString("name_$player", it?.toString()?.trim().orEmpty()).apply() }
+            nameList.addView(field)
+        }
+        for (i in 0 until nameList.childCount) {
+            val edit = (nameList.getChildAt(i) as TextInputLayout).editText!!
+            edit.imeOptions = if (i == n - 1) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
+        }
     }
 
     private fun newGame() {
+        currentFocus?.let {
+            it.clearFocus()
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(it.windowToken, 0)
+        }
         game = Game(savedPlayers)
         revealed = false
         render()
@@ -152,7 +184,7 @@ class MainActivity : AppCompatActivity() {
                 when (card) {
                     is Card.Imposter -> {
                         revealCard.setBackgroundResource(R.drawable.card_chancer)
-                        cardSmall.text = getString(R.string.player_n, g.currentPlayer)
+                        cardSmall.text = name(g.currentPlayer)
                         cardBig.text = getString(R.string.you_are_the_chancer)
                         cardDetail.text = getString(R.string.chancer_hint)
                         listOf(cardSmall, cardBig, cardDetail).forEach { it.setTextColor(0xFFFFFFFF.toInt()) }
@@ -197,11 +229,11 @@ class MainActivity : AppCompatActivity() {
         when {
             g.phase == Game.Phase.REVEAL -> renderReveal(g)
             g.phase == Game.Phase.DISCUSS -> {
-                binding.discussBody.text = getString(R.string.discuss_body, g.firstSpeaker)
+                binding.discussBody.text = getString(R.string.discuss_body, name(g.firstSpeaker))
                 show(binding.discussScreen)
             }
             g.runoffPending -> {
-                val names = g.candidates.map { getString(R.string.player_n, it) }
+                val names = g.candidates.map { name(it) }
                 val joined = names.dropLast(1).joinToString(", ") + " " + getString(R.string.and) + " " + names.last()
                 binding.tieBody.text = getString(R.string.tie_body, joined)
                 show(binding.tieScreen)
@@ -212,24 +244,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderReveal(g: Game) = with(binding) {
-        revealPlayer.text = getString(R.string.player_n, g.currentPlayer)
+        revealPlayer.text = name(g.currentPlayer)
         showCard(false)
         nextButton.isEnabled = g.currentHasSeen
         nextButton.text = if (g.currentPlayer == g.playerCount) {
             getString(R.string.everyone_ready)
         } else {
-            getString(R.string.pass_to, g.currentPlayer + 1)
+            getString(R.string.pass_to, name(g.currentPlayer + 1))
         }
         show(revealScreen)
     }
 
     private fun renderVote(g: Game) = with(binding) {
         val voter = g.currentPlayer
-        voteTitle.text = getString(if (g.isRunoff) R.string.runoff_title else R.string.vote_title, voter)
+        voteTitle.text = getString(if (g.isRunoff) R.string.runoff_title else R.string.vote_title, name(voter))
         voteBody.text = if (voter == g.playerCount) {
             getString(R.string.vote_body_last)
         } else {
-            getString(R.string.vote_body, voter + 1)
+            getString(R.string.vote_body, name(voter + 1))
         }
         undoButton.visibility = if (g.canUndoVote) View.VISIBLE else View.INVISIBLE
 
@@ -239,7 +271,7 @@ class MainActivity : AppCompatActivity() {
             val canPick = p in g.choicesFor(voter)
             if (g.isRunoff && p !in g.candidates) continue
             val button = layoutInflater.inflate(R.layout.player_button, voteGrid, false) as MaterialButton
-            button.text = getString(R.string.player_n, p)
+            button.text = name(p)
             button.isEnabled = canPick
             button.alpha = if (canPick) 1f else 0.35f
             button.setOnClickListener {
@@ -263,7 +295,7 @@ class MainActivity : AppCompatActivity() {
         when (val outcome = g.outcome!!) {
             is Game.Outcome.Accused -> {
                 resultTitle.text = getString(R.string.accused_title)
-                accusedName.text = getString(R.string.player_n, outcome.player)
+                accusedName.text = name(outcome.player)
                 accusedVotes.text = resources.getQuantityString(R.plurals.votes_n, outcome.votes, outcome.votes)
                 accusedVotes.visibility = View.VISIBLE
                 accusedHint.text = getString(R.string.tap_to_reveal)
@@ -306,17 +338,17 @@ class MainActivity : AppCompatActivity() {
             verdict.visibility = View.VISIBLE
             when (outcome) {
                 is Game.Outcome.Accused -> {
-                    accusedName.text = getString(R.string.player_n, outcome.player)
+                    accusedName.text = name(outcome.player)
                     accusedVotes.text = getString(if (caught) R.string.was_the_chancer else R.string.was_innocent)
                 }
                 is Game.Outcome.NoAgreement -> {
-                    accusedName.text = getString(R.string.player_n, g.imposter)
+                    accusedName.text = name(g.imposter)
                     accusedVotes.text = getString(R.string.was_the_chancer)
                 }
             }
             accusedVotes.setTextColor(0xFFFFFFFF.toInt())
             accusedVotes.visibility = View.VISIBLE
-            accusedHint.text = getString(if (caught) R.string.group_wins else R.string.chancer_wins, g.imposter)
+            accusedHint.text = getString(if (caught) R.string.group_wins else R.string.chancer_wins, name(g.imposter))
             accusedHint.setTextColor(0xFFFFFFFF.toInt())
             accusedHint.textSize = 20f
             resultBody.text = getString(R.string.secret_was, g.word, g.category)

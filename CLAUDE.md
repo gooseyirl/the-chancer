@@ -5,7 +5,8 @@ Guidance for Claude Code when working in this repository.
 ## Project
 
 The Chancer: a pass-and-play party game for one phone, based on the common
-"imposter" game. Pick the number of players (3 to 20, remembered). The phone
+"imposter" game. Pick the number of players (3 to 20, remembered) and optionally name them
+(menu fields, saved as `name_N` in prefs; empty means "Player N"). The phone
 goes round: each numbered player holds the card to see the secret word and its
 category, except one random player, the Chancer, whose card just says they are
 the Chancer. A player can only pass the phone on after holding the card. Then
