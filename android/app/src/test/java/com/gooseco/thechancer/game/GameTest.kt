@@ -143,13 +143,21 @@ class GameTest {
     }
 
     @Test
-    fun starterMovesOnByOneEachRound() {
-        assertEquals(3, Game(5, Random(1), topic, starter = 3).firstSpeaker)
-        assertEquals(4, Game.nextStarter(3, listOf(1, 2, 3, 4, 5)))
-        assertEquals(1, Game.nextStarter(5, listOf(1, 2, 3, 4, 5)))
-        assertEquals(2, Game.nextStarter(4, listOf(3, 4, 2, 1)))
-        assertEquals(3, Game.nextStarter(1, listOf(3, 4, 2, 1)))
-        assertEquals(2, Game(4, Random(1), topic, starter = 6).firstSpeaker)
+    fun phoneStartsOneSeatOnEachRound() {
+        val first = Game(5, Random(1), topic)
+        assertEquals(1, first.currentPlayer)
+        assertEquals(1, first.firstSpeaker)
+        val second = Game(5, Random(1), topic, order = Game.nextRound(first.order))
+        assertEquals(listOf(2, 3, 4, 5, 1), second.order)
+        assertEquals(2, second.currentPlayer)
+        assertEquals(2, second.firstSpeaker)
+        assertEquals(listOf(4, 2, 1, 3), Game.nextRound(listOf(3, 4, 2, 1)))
+        // Voting goes round in the same order as the phone did.
+        second.order.forEach { second.markSeen(); second.passOn() }
+        second.startVoting()
+        assertEquals(2, second.currentPlayer)
+        second.vote(second.choicesFor(2).first())
+        assertEquals(3, second.currentPlayer)
     }
 
     @Test

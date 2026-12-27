@@ -23,8 +23,6 @@ class Game(
     val playerCount: Int,
     private val random: Random = Random.Default,
     topic: Topic = Topics.random(random),
-    /** Who opens the discussion; null picks at random. See [nextStarter]. */
-    starter: Int? = null,
     order: List<Int> = (1..playerCount).toList(),
     /** Give the imposter a very vague hint on their card. */
     hints: Boolean = false,
@@ -50,9 +48,8 @@ class Game(
     /** The imposter's hint, or null when hints are off. */
     val hint: String? = if (hints) Hints.forCategory(category, random) else null
 
-    /** Who opens the discussion. */
-    val firstSpeaker: Int = starter?.let { ((it - 1).mod(playerCount)) + 1 }
-        ?: random.nextInt(1, playerCount + 1)
+    /** Who opens the discussion: whoever got the phone first this round. */
+    val firstSpeaker: Int = order.first()
 
     /** The seating order: the order the phone goes round in. */
     var order: List<Int> = order.toList()
@@ -194,13 +191,11 @@ class Game(
 
     companion object {
         /**
-         * The next round's opener: the player sitting after [previous] in
-         * [order], wrapping round to the first seat.
+         * The next round's seating: the same circle, starting one seat on,
+         * so the player after this round's first player gets the phone first.
          */
-        fun nextStarter(previous: Int, order: List<Int>): Int {
-            val i = order.indexOf(previous)
-            return if (i < 0) order.first() else order[(i + 1) % order.size]
-        }
+        fun nextRound(order: List<Int>): List<Int> =
+            if (order.isEmpty()) order else order.drop(1) + order.first()
 
         /**
          * Fits a saved seating to [playerCount] players: drops players who
