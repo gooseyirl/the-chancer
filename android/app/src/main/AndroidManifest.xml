@@ -12,9 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TheChancer">
 
-        <!-- Handles rotation itself, so a game in progress survives it. -->
+        <!-- Portrait only. configChanges keeps a round alive through resizes
+             and theme changes (and rotation where the system ignores the lock). -->
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density|uiMode"
             android:exported="true">
             <intent-filter>
