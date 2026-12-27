@@ -58,3 +58,7 @@ Cloud sessions can't reach dl.google.com, so verify builds with the
 the "Test build" pre-release on every push to main or a claude/ branch
 (`-PtestBuild=true`: `com.gooseco.thechancer.test`, "The Chancer Test",
 signed with a test key cached in Actions). Never commit keys or keystores.
+
+Regenerate the launcher icon (felt background, ivory card with the mask) with
+`python3 tools/make_icon.py android/app/src/main/res`; it writes the vector
+drawables and SVGs of the legacy PNG icons to render (e.g. with Playwright).
