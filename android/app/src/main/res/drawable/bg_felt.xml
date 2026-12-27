@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Green felt: a soft pool of light above the middle of the table. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape><solid android:color="@color/felt_dark" /></shape>
+    </item>
+    <item>
+        <shape>
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.38"
+                android:endColor="@color/felt_dark"
+                android:centerColor="@color/felt"
+                android:gradientRadius="520dp"
+                android:startColor="@color/felt_light"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>
