@@ -710,9 +710,55 @@
                         android:fontFamily="@font/display"
                         android:gravity="center"
                         android:textColor="@color/ivory"
-                        android:textSize="38sp"
+                        android:textSize="30sp"
                         android:visibility="gone"
                         tools:text="Caught!"
+                        tools:visibility="visible" />
+
+                    <!-- After the reveal, when the group got it wrong: the accused, small. -->
+                    <LinearLayout
+                        android:id="@+id/innocentRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:background="@drawable/chip_pill"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="5dp"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="14dp"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:id="@+id/innocentChip"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="8dp"
+                            android:gravity="center"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            tools:text="S" />
+
+                        <TextView
+                            android:id="@+id/innocentText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/ivory"
+                            android:textSize="15sp"
+                            tools:text="Someone was innocent" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/chancerLabel"
+                        style="@style/Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="@string/the_chancer_was"
+                        android:textColor="@color/pip_red"
+                        android:textSize="14sp"
+                        android:visibility="gone"
                         tools:visibility="visible" />
 
                     <TextView

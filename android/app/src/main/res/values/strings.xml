@@ -84,4 +84,9 @@
     <string name="seating_last">Last</string>
     <string name="seating_clockwise_1">Phone goes</string>
     <string name="seating_clockwise_2">round clockwise</string>
+    <string name="the_chancer_was">The Chancer was</string>
+    <string name="innocent_n">%1$s was innocent</string>
+    <string name="found_with">Found with %1$s</string>
+    <string name="group_wins_short">The group wins!</string>
+    <string name="chancer_wins_short">The Chancer wins!</string>
 </resources>
