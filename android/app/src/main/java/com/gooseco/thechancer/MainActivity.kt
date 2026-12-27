@@ -1,0 +1,333 @@
+package com.gooseco.thechancer
+
+import android.annotation.SuppressLint
+import android.content.res.Configuration
+import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.GridLayout
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import com.gooseco.thechancer.databinding.ActivityMainBinding
+import com.gooseco.thechancer.game.Card
+import com.gooseco.thechancer.game.Game
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+/**
+ * The whole app: a menu, then one round of the game. Each phase of [Game] has
+ * its own screen in activity_main.xml and [render] shows the right one.
+ * Rotation is handled in place (configChanges), so a round survives it.
+ */
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private var game: Game? = null
+
+    /** On the result screen: has the real Chancer been revealed yet? */
+    private var revealed = false
+
+    private val prefs by lazy { getSharedPreferences("the_chancer", MODE_PRIVATE) }
+    private var savedPlayers: Int
+        get() = prefs.getInt("players", 4).coerceIn(Game.MIN_PLAYERS, Game.MAX_PLAYERS)
+        set(value) = prefs.edit().putInt("players", value).apply()
+
+    private val screens by lazy {
+        with(binding) {
+            listOf(setupScreen, revealScreen, discussScreen, voteScreen, tieScreen, resultScreen)
+        }
+    }
+
+    private val backDuringGame = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = confirmQuit()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            insets
+        }
+        onBackPressedDispatcher.addCallback(this, backDuringGame)
+
+        setUpMenu()
+        setUpReveal()
+        with(binding) {
+            startVotingButton.setOnClickListener { game?.startVoting(); render() }
+            undoButton.setOnClickListener { if (game?.undoVote() == true) render() }
+            voteAgainButton.setOnClickListener { game?.startRunoff(); render() }
+            accusedCard.setOnClickListener { revealChancer() }
+            playAgainButton.setOnClickListener { newGame() }
+            menuButton.setOnClickListener { toMenu() }
+        }
+        limitContentWidth()
+        render()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        limitContentWidth()
+    }
+
+    /** Keeps the content a comfortable width on tablets and in landscape. */
+    private fun limitContentWidth() {
+        val maxPx = (460 * resources.displayMetrics.density).toInt()
+        binding.root.post {
+            for (screen in screens) {
+                val content = (screen as ViewGroup).getChildAt(0)
+                val side = ((screen.width - maxPx) / 2).coerceAtLeast(0)
+                val base = (24 * resources.displayMetrics.density).toInt()
+                content.updatePadding(left = base + side, right = base + side)
+            }
+        }
+    }
+
+    // Menu
+
+    private fun setUpMenu() = with(binding) {
+        fewerButton.setOnClickListener { savedPlayers -= 1; showCount() }
+        moreButton.setOnClickListener { savedPlayers += 1; showCount() }
+        startButton.setOnClickListener { newGame() }
+        howToButton.setOnClickListener {
+            MaterialAlertDialogBuilder(this@MainActivity)
+                .setTitle(R.string.how_to_play_title)
+                .setMessage(R.string.how_to_play)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+        showCount()
+    }
+
+    private fun showCount() = with(binding) {
+        val n = savedPlayers
+        playerCount.text = n.toString()
+        fewerButton.isEnabled = n > Game.MIN_PLAYERS
+        moreButton.isEnabled = n < Game.MAX_PLAYERS
+    }
+
+    private fun newGame() {
+        game = Game(savedPlayers)
+        revealed = false
+        render()
+    }
+
+    private fun toMenu() {
+        game = null
+        render()
+    }
+
+    private fun confirmQuit() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.quit_title)
+            .setMessage(R.string.quit_body)
+            .setPositiveButton(R.string.quit_yes) { _, _ -> toMenu() }
+            .setNegativeButton(R.string.quit_no, null)
+            .show()
+    }
+
+    // Hold to reveal
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setUpReveal() = with(binding) {
+        revealCard.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    // Keep the scroll view from stealing the hold if the finger drifts.
+                    v.parent.requestDisallowInterceptTouchEvent(true)
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    showCard(true)
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    showCard(false)
+                    if (event.actionMasked == MotionEvent.ACTION_UP) v.performClick()
+                    true
+                }
+                else -> true
+            }
+        }
+        nextButton.setOnClickListener {
+            game?.nextPlayer()
+            render()
+        }
+    }
+
+    private fun showCard(show: Boolean) {
+        val g = game ?: return
+        with(binding) {
+            if (show) {
+                val card = g.cardFor(g.currentPlayer)
+                val dark = ContextCompat.getColor(this@MainActivity, R.color.bg)
+                when (card) {
+                    is Card.Imposter -> {
+                        revealCard.setBackgroundResource(R.drawable.card_chancer)
+                        cardSmall.text = getString(R.string.player_n, g.currentPlayer)
+                        cardBig.text = getString(R.string.you_are_the_chancer)
+                        cardDetail.text = getString(R.string.chancer_hint)
+                        listOf(cardSmall, cardBig, cardDetail).forEach { it.setTextColor(0xFFFFFFFF.toInt()) }
+                    }
+                    is Card.Topic -> {
+                        revealCard.setBackgroundResource(R.drawable.card_topic)
+                        cardSmall.text = getString(R.string.the_word_is)
+                        cardBig.text = card.word
+                        cardDetail.text = getString(R.string.category_n, card.category)
+                        listOf(cardSmall, cardBig, cardDetail).forEach { it.setTextColor(dark) }
+                    }
+                }
+                cardFace.visibility = View.VISIBLE
+                cardCover.visibility = View.INVISIBLE
+                if (!g.currentHasSeen) {
+                    g.markSeen()
+                    nextButton.isEnabled = true
+                }
+            } else {
+                revealCard.setBackgroundResource(R.drawable.card_cover)
+                cardFace.visibility = View.INVISIBLE
+                cardCover.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    // Screens
+
+    private fun show(screen: View) {
+        for (s in screens) s.visibility = if (s === screen) View.VISIBLE else View.GONE
+        (screen as? android.widget.ScrollView)?.scrollTo(0, 0)
+    }
+
+    private fun render() {
+        val g = game
+        backDuringGame.isEnabled = g != null && g.phase != Game.Phase.RESULT
+        if (g == null) {
+            show(binding.setupScreen)
+            showCount()
+            return
+        }
+        when {
+            g.phase == Game.Phase.REVEAL -> renderReveal(g)
+            g.phase == Game.Phase.DISCUSS -> {
+                binding.discussBody.text = getString(R.string.discuss_body, g.firstSpeaker)
+                show(binding.discussScreen)
+            }
+            g.runoffPending -> {
+                val names = g.candidates.map { getString(R.string.player_n, it) }
+                val joined = names.dropLast(1).joinToString(", ") + " " + getString(R.string.and) + " " + names.last()
+                binding.tieBody.text = getString(R.string.tie_body, joined)
+                show(binding.tieScreen)
+            }
+            g.phase == Game.Phase.VOTE -> renderVote(g)
+            g.phase == Game.Phase.RESULT -> renderResult(g)
+        }
+    }
+
+    private fun renderReveal(g: Game) = with(binding) {
+        revealPlayer.text = getString(R.string.player_n, g.currentPlayer)
+        showCard(false)
+        nextButton.isEnabled = g.currentHasSeen
+        nextButton.text = if (g.currentPlayer == g.playerCount) {
+            getString(R.string.everyone_ready)
+        } else {
+            getString(R.string.pass_to, g.currentPlayer + 1)
+        }
+        show(revealScreen)
+    }
+
+    private fun renderVote(g: Game) = with(binding) {
+        val voter = g.currentPlayer
+        voteTitle.text = getString(if (g.isRunoff) R.string.runoff_title else R.string.vote_title, voter)
+        voteBody.text = if (voter == g.playerCount) {
+            getString(R.string.vote_body_last)
+        } else {
+            getString(R.string.vote_body, voter + 1)
+        }
+        undoButton.visibility = if (g.canUndoVote) View.VISIBLE else View.INVISIBLE
+
+        voteGrid.removeAllViews()
+        val gap = (6 * resources.displayMetrics.density).toInt()
+        for (p in 1..g.playerCount) {
+            val canPick = p in g.choicesFor(voter)
+            if (g.isRunoff && p !in g.candidates) continue
+            val button = layoutInflater.inflate(R.layout.player_button, voteGrid, false) as MaterialButton
+            button.text = getString(R.string.player_n, p)
+            button.isEnabled = canPick
+            button.alpha = if (canPick) 1f else 0.35f
+            button.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                g.vote(p)
+                render()
+            }
+            button.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f),
+            ).apply {
+                width = 0
+                setMargins(gap, gap, gap, gap)
+            }
+            voteGrid.addView(button)
+        }
+        show(voteScreen)
+    }
+
+    private fun renderResult(g: Game) = with(binding) {
+        when (val outcome = g.outcome!!) {
+            is Game.Outcome.Accused -> {
+                resultTitle.text = getString(R.string.accused_title)
+                accusedName.text = getString(R.string.player_n, outcome.player)
+                accusedVotes.text = resources.getQuantityString(R.plurals.votes_n, outcome.votes, outcome.votes)
+                accusedVotes.visibility = View.VISIBLE
+                accusedHint.text = getString(R.string.tap_to_reveal)
+            }
+            is Game.Outcome.NoAgreement -> {
+                resultTitle.text = getString(R.string.no_agreement_title)
+                accusedName.text = "?"
+                accusedVotes.text = getString(R.string.no_agreement_body)
+                accusedHint.text = getString(R.string.tap_to_reveal_chancer)
+            }
+        }
+        accusedCard.setBackgroundResource(R.drawable.card_cover)
+        accusedHint.visibility = View.VISIBLE
+        accusedHint.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.accent))
+        resultBody.visibility = View.GONE
+        resultButtons.visibility = View.INVISIBLE
+        revealed = false
+        show(resultScreen)
+    }
+
+    private fun revealChancer() {
+        val g = game ?: return
+        if (revealed) return
+        revealed = true
+        binding.accusedCard.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        with(binding) {
+            when (val outcome = g.outcome!!) {
+                is Game.Outcome.Accused -> if (outcome.isImposter) {
+                    accusedCard.setBackgroundResource(R.drawable.card_chancer)
+                    accusedHint.text = getString(R.string.caught, outcome.player)
+                } else {
+                    accusedHint.text = getString(R.string.innocent, outcome.player, g.imposter)
+                }
+                is Game.Outcome.NoAgreement -> {
+                    accusedCard.setBackgroundResource(R.drawable.card_chancer)
+                    accusedName.text = getString(R.string.player_n, g.imposter)
+                    accusedHint.text = getString(R.string.escaped, g.imposter)
+                }
+            }
+            accusedHint.setTextColor(0xFFFFFFFF.toInt())
+            resultBody.text = getString(R.string.secret_was, g.word, g.category)
+            resultBody.visibility = View.VISIBLE
+            resultButtons.visibility = View.VISIBLE
+        }
+    }
+}

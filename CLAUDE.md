@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project
+
+The Chancer: a pass-and-play party game for one phone, based on the common
+"imposter" game. Pick the number of players (3 to 20, remembered). The phone
+goes round: each numbered player holds the card to see the secret word and its
+category, except one random player, the Chancer, whose card just says they are
+the Chancer. A player can only pass the phone on after holding the card. Then
+a random player opens the discussion (one word each), and everyone votes in
+turn on the same screen by tapping a player (not themselves; "Undo last vote"
+fixes a mis-tap). The most-voted player is shown as accused; tapping them
+reveals whether they were the Chancer, plus the word. A tie goes to one runoff
+between the tied players; a second tie means nobody is accused and the Chancer
+gets away. No ads, no internet permission, no accounts.
+
+- Package `com.gooseco.thechancer`, Android app under `android/` (iOS to follow
+  in `ios/`, mirroring `game/`)
+- AGP 9.5.3 with built-in Kotlin 2.4.21, Gradle 9.9.3, compileSdk 37,
+  targetSdk 36, minSdk 24. Views + ViewBinding, no Compose
+
+## Code map (`android/app/src/main/java/com/gooseco/thechancer/`)
+
+- `game/Game.kt` one round: phases REVEAL, DISCUSS, VOTE, RESULT, the vote and
+  runoff rules. Pure Kotlin, no Android imports
+- `game/Topics.kt` the secret words by category
+- `MainActivity.kt` every screen (one ScrollView per phase in
+  `activity_main.xml`), hold-to-reveal, Back asks before ending a round
+
+## Build and test
+
+```bash
+cd android
+./gradlew testDebugUnitTest   # game rules (GameTest)
+./gradlew assembleRelease     # R8 release APK
+```
+
+Cloud sessions can't reach dl.google.com, so verify builds with the
+`Android build check` workflow. `Test APK` publishes an installable build as
+the "Test build" pre-release on every push to main or a claude/ branch
+(`-PtestBuild=true`: `com.gooseco.thechancer.test`, "The Chancer Test",
+signed with a test key cached in Actions). Never commit keys or keystores.
