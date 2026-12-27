@@ -1,12 +1,10 @@
 package com.gooseco.thechancer
 
 import android.annotation.SuppressLint
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.GridLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -24,7 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /**
  * The whole app: a menu, then one round of the game. Each phase of [Game] has
  * its own screen in activity_main.xml and [render] shows the right one.
- * Rotation is handled in place (configChanges), so a round survives it.
+ * The app is locked to portrait (pass-and-play on one phone).
  */
 class MainActivity : AppCompatActivity() {
 
@@ -72,26 +70,7 @@ class MainActivity : AppCompatActivity() {
             playAgainButton.setOnClickListener { newGame() }
             menuButton.setOnClickListener { toMenu() }
         }
-        limitContentWidth()
         render()
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        limitContentWidth()
-    }
-
-    /** Keeps the content a comfortable width on tablets and in landscape. */
-    private fun limitContentWidth() {
-        val maxPx = (460 * resources.displayMetrics.density).toInt()
-        binding.root.post {
-            for (screen in screens) {
-                val content = (screen as ViewGroup).getChildAt(0)
-                val side = ((screen.width - maxPx) / 2).coerceAtLeast(0)
-                val base = (24 * resources.displayMetrics.density).toInt()
-                content.updatePadding(left = base + side, right = base + side)
-            }
-        }
     }
 
     // Menu
@@ -299,6 +278,9 @@ class MainActivity : AppCompatActivity() {
         accusedCard.setBackgroundResource(R.drawable.card_cover)
         accusedHint.visibility = View.VISIBLE
         accusedHint.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.accent))
+        accusedHint.textSize = 16f
+        accusedVotes.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+        verdict.visibility = View.GONE
         resultBody.visibility = View.GONE
         resultButtons.visibility = View.INVISIBLE
         revealed = false
@@ -309,25 +291,42 @@ class MainActivity : AppCompatActivity() {
         val g = game ?: return
         if (revealed) return
         revealed = true
-        binding.accusedCard.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        val outcome = g.outcome!!
+        val caught = outcome is Game.Outcome.Accused && outcome.isImposter
         with(binding) {
-            when (val outcome = g.outcome!!) {
-                is Game.Outcome.Accused -> if (outcome.isImposter) {
-                    accusedCard.setBackgroundResource(R.drawable.card_chancer)
-                    accusedHint.text = getString(R.string.caught, outcome.player)
-                } else {
-                    accusedHint.text = getString(R.string.innocent, outcome.player, g.imposter)
+            accusedCard.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            accusedCard.setBackgroundResource(if (caught) R.drawable.card_caught else R.drawable.card_chancer)
+            verdict.text = getString(
+                when {
+                    caught -> R.string.verdict_caught
+                    outcome is Game.Outcome.Accused -> R.string.verdict_wrong
+                    else -> R.string.verdict_escaped
+                }
+            )
+            verdict.visibility = View.VISIBLE
+            when (outcome) {
+                is Game.Outcome.Accused -> {
+                    accusedName.text = getString(R.string.player_n, outcome.player)
+                    accusedVotes.text = getString(if (caught) R.string.was_the_chancer else R.string.was_innocent)
                 }
                 is Game.Outcome.NoAgreement -> {
-                    accusedCard.setBackgroundResource(R.drawable.card_chancer)
                     accusedName.text = getString(R.string.player_n, g.imposter)
-                    accusedHint.text = getString(R.string.escaped, g.imposter)
+                    accusedVotes.text = getString(R.string.was_the_chancer)
                 }
             }
+            accusedVotes.setTextColor(0xFFFFFFFF.toInt())
+            accusedVotes.visibility = View.VISIBLE
+            accusedHint.text = getString(if (caught) R.string.group_wins else R.string.chancer_wins, g.imposter)
             accusedHint.setTextColor(0xFFFFFFFF.toInt())
+            accusedHint.textSize = 20f
             resultBody.text = getString(R.string.secret_was, g.word, g.category)
             resultBody.visibility = View.VISIBLE
             resultButtons.visibility = View.VISIBLE
+
+            accusedCard.scaleX = 0.85f
+            accusedCard.scaleY = 0.85f
+            accusedCard.animate().scaleX(1f).scaleY(1f).setDuration(350)
+                .setInterpolator(android.view.animation.OvershootInterpolator(2.5f)).start()
         }
     }
 }

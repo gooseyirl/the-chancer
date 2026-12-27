@@ -12,7 +12,8 @@ the Chancer. A player can only pass the phone on after holding the card. Then
 a random player opens the discussion (one word each), and everyone votes in
 turn on the same screen by tapping a player (not themselves; "Undo last vote"
 fixes a mis-tap). The most-voted player is shown as accused; tapping them
-reveals whether they were the Chancer, plus the word. A tie goes to one runoff
+reveals the verdict (green "Caught!" or red "Wrong!" / "Got away!", naming the
+real Chancer), plus the word. A tie goes to one runoff
 between the tied players; a second tie means nobody is accused and the Chancer
 gets away. No ads, no internet permission, no accounts.
 
@@ -27,7 +28,8 @@ gets away. No ads, no internet permission, no accounts.
   runoff rules. Pure Kotlin, no Android imports
 - `game/Topics.kt` the secret words by category
 - `MainActivity.kt` every screen (one ScrollView per phase in
-  `activity_main.xml`), hold-to-reveal, Back asks before ending a round
+  `activity_main.xml`), hold-to-reveal, Back asks before ending a round.
+  Locked to portrait (Paul's call)
 
 ## Build and test
 
