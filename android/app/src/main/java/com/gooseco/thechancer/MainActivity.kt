@@ -518,10 +518,50 @@ class MainActivity : AppCompatActivity() {
         accusedChip.textSize = 28f
         accusedName.textSize = 34f
         accusedVotes.visibility = View.VISIBLE
+        renderOtherVotes(g)
         resultBody.visibility = View.GONE
         resultButtons.visibility = View.INVISIBLE
         revealed = false
         show(resultScreen)
+    }
+
+    /** Everyone else who got votes, most first: a small extra under the card. */
+    private fun renderOtherVotes(g: Game) = with(binding) {
+        val accused = (g.outcome as? Game.Outcome.Accused)?.player
+        val others = g.tally.filterKeys { it != accused }.entries
+            .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { g.order.indexOf(it.key) })
+        otherVotesList.removeAllViews()
+        for ((player, votes) in others) {
+            val row = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
+            }
+            val chip = TextView(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()).apply {
+                    marginEnd = (10 * dp).toInt()
+                }
+                gravity = Gravity.CENTER
+                textSize = 10f
+                setTypeface(typeface, Typeface.BOLD)
+            }
+            Chips.style(chip, player, chipName(player))
+            val label = TextView(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                text = name(player)
+                setTextColor(color(R.color.ivory_dim))
+                textSize = 14f
+            }
+            val count = TextView(this@MainActivity).apply {
+                text = resources.getQuantityString(R.plurals.votes_n, votes, votes)
+                setTextColor(color(R.color.muted))
+                textSize = 13f
+                setPadding((16 * dp).toInt(), 0, 0, 0)
+            }
+            row.addView(chip); row.addView(label); row.addView(count)
+            otherVotesList.addView(row)
+        }
+        otherVotes.visibility = if (others.isEmpty()) View.GONE else View.VISIBLE
     }
 
     internal fun revealChancer() {

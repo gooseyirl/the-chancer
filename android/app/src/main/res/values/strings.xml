@@ -89,4 +89,5 @@
     <string name="found_with">Found with %1$s</string>
     <string name="group_wins_short">The group wins!</string>
     <string name="chancer_wins_short">The Chancer wins!</string>
+    <string name="other_votes">Other votes</string>
 </resources>
