@@ -7,7 +7,7 @@
 # (com.gooseco.thechancer.test), so it installs next to the Google Play version.
 # It's signed with a test key kept in the Actions cache (made once, never the
 # Play key), so a new test build installs over the last one. The cache is
-# saved from main so claude/ branches can read it; if it ever expires a new
+# saved by whichever branch makes it (main's copy is readable from every branch); if it ever expires a new
 # key is made and the old test app has to be uninstalled once.
 
 name: Test APK
@@ -58,7 +58,7 @@ jobs:
             -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=The Chancer test"
 
       - name: Save the test signing key
-        if: steps.testkey.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        if: steps.testkey.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/chancer-test-key
