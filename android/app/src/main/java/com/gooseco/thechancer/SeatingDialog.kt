@@ -39,7 +39,7 @@ object SeatingDialog {
         val mode = root.findViewById<MaterialButtonToggleGroup>(R.id.seatingMode)
 
         val metrics = context.resources.displayMetrics
-        val height = minOf((480 * metrics.density).toInt(), (metrics.heightPixels * 0.55f).toInt())
+        val height = minOf((420 * metrics.density).toInt(), (metrics.heightPixels * 0.45f).toInt())
         val list = RecyclerView(context).apply {
             layoutManager = LinearLayoutManager(context)
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
