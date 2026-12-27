@@ -153,7 +153,7 @@
                 android:layout_marginTop="28dp"
                 android:background="@drawable/card_cover"
                 android:clickable="true"
-                android:focusable="true"
+                android:focusable="true">
 
                 <LinearLayout
                     android:id="@+id/cardCover"
