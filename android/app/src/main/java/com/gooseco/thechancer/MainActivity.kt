@@ -509,6 +509,14 @@ class MainActivity : AppCompatActivity() {
         accusedHint.setTextColor(color(R.color.brass))
         accusedHint.textSize = 15f
         verdict.visibility = View.GONE
+        innocentRow.visibility = View.GONE
+        chancerLabel.visibility = View.GONE
+        accusedChip.layoutParams = accusedChip.layoutParams.apply {
+            width = (72 * dp).toInt(); height = (72 * dp).toInt()
+        }
+        accusedChip.textSize = 28f
+        accusedName.textSize = 34f
+        accusedVotes.visibility = View.VISIBLE
         resultBody.visibility = View.GONE
         resultButtons.visibility = View.INVISIBLE
         revealed = false
@@ -534,20 +542,31 @@ class MainActivity : AppCompatActivity() {
             )
             verdict.setTextColor(color(if (caught) R.color.caught else R.color.pip_red))
             verdict.visibility = View.VISIBLE
-            val shownPlayer = when (outcome) {
-                is Game.Outcome.Accused -> outcome.player
-                is Game.Outcome.NoAgreement -> g.imposter
+            // The real Chancer is the headline: label, big chip, big name.
+            val chancer = g.imposter
+            chancerLabel.setTextColor(color(if (caught) R.color.caught else R.color.pip_red))
+            chancerLabel.visibility = View.VISIBLE
+            if (outcome is Game.Outcome.Accused && !caught) {
+                Chips.style(innocentChip, outcome.player, chipName(outcome.player))
+                innocentText.text = getString(R.string.innocent_n, name(outcome.player))
+                innocentRow.visibility = View.VISIBLE
             }
             accusedChip.visibility = View.VISIBLE
-            Chips.style(accusedChip, shownPlayer, chipName(shownPlayer))
-            accusedName.text = name(shownPlayer)
-            accusedVotes.text = getString(
-                if (outcome is Game.Outcome.Accused && !caught) R.string.was_innocent else R.string.was_the_chancer
-            )
-            accusedVotes.setTextColor(color(R.color.ivory))
-            accusedHint.text = getString(if (caught) R.string.group_wins else R.string.chancer_wins, name(g.imposter))
+            accusedChip.layoutParams = accusedChip.layoutParams.apply {
+                width = (96 * dp).toInt(); height = (96 * dp).toInt()
+            }
+            accusedChip.textSize = 40f
+            Chips.style(accusedChip, chancer, chipName(chancer))
+            accusedName.text = name(chancer)
+            accusedName.textSize = 46f
+            accusedVotes.text = if (outcome is Game.Outcome.Accused && caught) {
+                getString(R.string.found_with, resources.getQuantityString(R.plurals.votes_n, outcome.votes, outcome.votes))
+            } else ""
+            accusedVotes.visibility = if (accusedVotes.text.isEmpty()) View.GONE else View.VISIBLE
+            accusedVotes.setTextColor(color(R.color.ivory_dim))
+            accusedHint.text = getString(if (caught) R.string.group_wins_short else R.string.chancer_wins_short)
             accusedHint.setTextColor(color(R.color.ivory))
-            accusedHint.textSize = 17f
+            accusedHint.textSize = 18f
             resultBody.text = getString(R.string.secret_was, g.word, g.category)
             resultBody.visibility = View.VISIBLE
             resultButtons.alpha = 0f
