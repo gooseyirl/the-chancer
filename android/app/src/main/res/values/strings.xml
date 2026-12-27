@@ -1,38 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">The Chancer</string>
-    <string name="tagline">One phone. One secret word. One chancer bluffing their way through.</string>
+    <string name="tagline">One word. One bluffer. Find them.</string>
     <string name="players_label">Players</string>
     <string name="fewer_players">Fewer players</string>
     <string name="more_players">More players</string>
-    <string name="names_label">Names</string>
-    <string name="names_hint">Tap a name to change it.</string>
     <string name="start_game">Start game</string>
     <string name="how_to_play_title">How to play</string>
     <string name="how_to_play">Pass the phone round. Everyone holds the card to see the secret word, except one player, the Chancer, who doesn\'t know it.\n\nTake turns saying one word linked to the secret. The Chancer has to bluff. Then everyone votes for who they think the Chancer is.</string>
 
     <string name="player_n">Player %1$d</string>
-    <string name="reveal_prompt">Make sure nobody else is looking, then hold the card.</string>
+    <string name="reveal_prompt">Your turn. Tap your name to change it.</string>
     <string name="hold_to_reveal">Hold to reveal</string>
-    <string name="you_are_the_chancer">You\'re the Chancer</string>
-    <string name="chancer_hint">You don\'t know the word. Listen, blend in, and bluff.</string>
+    <string name="you_are_the_chancer">You\'re the\nChancer</string>
+    <string name="chancer_hint">No word for you. Bluff it.</string>
     <string name="the_word_is">The word is</string>
-    <string name="category_n">Category: %1$s</string>
-    <string name="pass_to">Pass to %1$s</string>
-    <string name="everyone_ready">Everyone\'s seen it</string>
+    <string name="category_n">%1$s</string>
+    <string name="pass_to">Pass to %1$s  →</string>
+    <string name="everyone_ready">Everyone\'s seen it  →</string>
 
-    <string name="discuss_title">Let the bluffing begin</string>
-    <string name="discuss_body">%1$s goes first. Go round the group, each saying one word linked to the secret. Don\'t make it too obvious, the Chancer is listening.</string>
+    <string name="discuss_title">%1$s goes first</string>
+    <string name="discuss_body">Go round the table, each saying one word linked to the secret. Don\'t make it too obvious: the Chancer is listening.</string>
     <string name="start_voting">Start voting</string>
 
     <string name="vote_title">%1$s, who\'s the Chancer?</string>
     <string name="runoff_title">%1$s, vote again</string>
-    <string name="vote_body">Tap the player you accuse, then pass the phone to %1$s.</string>
-    <string name="vote_body_last">Tap the player you accuse. You\'re the last to vote.</string>
-    <string name="undo_vote">Undo last vote</string>
+    <string name="vote_body">Tap a player, then pass to %1$s.</string>
+    <string name="vote_body_last">Tap a player. You\'re the last to vote.</string>
+    <string name="undo_vote">↶  Undo last vote</string>
 
     <string name="tie_title">It\'s a tie</string>
-    <string name="tie_body">%1$s got the same number of votes. Talk it out, then vote again, only between them.</string>
+    <string name="tie_body">Talk it out, then vote again, only between them.</string>
     <string name="vote_again">Vote again</string>
     <string name="and">and</string>
 
@@ -64,7 +62,7 @@
     <string name="seating_button">Seats</string>
     <string name="seating_menu_button">Seating order</string>
     <string name="seating_title">Seating order</string>
-    <string name="seating_body">Drag players into the order they\'re sitting in. The phone goes round in this order. Everyone keeps their role.</string>
+    <string name="seating_body">Drag players to where they\'re sitting. The phone goes round in this order. Everyone keeps their role.</string>
     <string name="seating_done">Done</string>
     <string name="seating_drag">Drag to move</string>
     <string name="seating_had_turn">Had their turn</string>
@@ -72,4 +70,18 @@
     <string name="hints_label">Chancer hints</string>
     <string name="hints_body">Give the Chancer a very vague clue, like \"You might find it in a kitchen\".</string>
     <string name="chancer_hint_n">Hint: %1$s</string>
+    <string name="players_range">3 to 20</string>
+    <string name="seating_menu_body">Who sits where, round the table</string>
+    <string name="player_n_hint">Your name</string>
+    <string name="reveal_under_hold">Hold the card to see it. Keep it to yourself.</string>
+    <string name="reveal_under_release">Let go to hide</string>
+    <string name="your_role">Your role</string>
+    <string name="progress_card">Card %1$d of %2$d</string>
+    <string name="progress_vote">Vote %1$d of %2$d</string>
+    <string name="seating_list">List</string>
+    <string name="seating_table">Table</string>
+    <string name="seating_first">First</string>
+    <string name="seating_last">Last</string>
+    <string name="seating_clockwise_1">Phone goes</string>
+    <string name="seating_clockwise_2">round clockwise</string>
 </resources>

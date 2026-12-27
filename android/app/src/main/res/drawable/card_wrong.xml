@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A playing card: rounded face, ivory edge and a fine inner border. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/wrong_card" />
+            <corners android:radius="18dp" />
+            <stroke android:width="2dp" android:color="#B3D9534F" />
+        </shape>
+    </item>
+    <item android:bottom="8dp" android:left="8dp" android:right="8dp" android:top="8dp">
+        <shape>
+            <corners android:radius="12dp" />
+            <stroke android:width="1dp" android:color="#40F1E9D6" />
+        </shape>
+    </item>
+</layer-list>
