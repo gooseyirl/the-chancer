@@ -268,7 +268,7 @@ class MainActivity : AppCompatActivity() {
                 // sees a flash of colour. Only the pips, icon and words differ.
                 when (val card = g.cardFor(g.currentPlayer)) {
                     is Card.Imposter -> {
-                        setPips(facePipTop, facePipBottom, "♦", R.color.pip_red)
+                        setPips(facePipTop, facePipBottom, "♦\uFE0E", R.color.pip_red)
                         cardIcon.visibility = View.VISIBLE
                         cardSmall.text = getString(R.string.your_role)
                         cardSmall.setTextColor(color(R.color.pip_red))
@@ -280,7 +280,7 @@ class MainActivity : AppCompatActivity() {
                         cardDetail.setTextColor(color(R.color.ivory_dim))
                     }
                     is Card.Topic -> {
-                        setPips(facePipTop, facePipBottom, "♠", R.color.brass)
+                        setPips(facePipTop, facePipBottom, "♠\uFE0E", R.color.brass)
                         cardIcon.visibility = View.GONE
                         cardSmall.text = getString(R.string.the_word_is)
                         cardSmall.setTextColor(color(R.color.brass))
@@ -524,7 +524,7 @@ class MainActivity : AppCompatActivity() {
         with(binding) {
             accusedCard.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             accusedCard.setBackgroundResource(if (caught) R.drawable.card_caught else R.drawable.card_wrong)
-            setPips(resultPipTop, resultPipBottom, if (caught) "♠" else "♦", if (caught) R.color.caught else R.color.pip_red)
+            setPips(resultPipTop, resultPipBottom, if (caught) "♠\uFE0E" else "♦\uFE0E", if (caught) R.color.caught else R.color.pip_red)
             verdict.text = getString(
                 when {
                     caught -> R.string.verdict_caught

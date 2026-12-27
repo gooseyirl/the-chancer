@@ -107,8 +107,9 @@ class TableSeatingView(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val tableW = min(w * 0.36f, 150f * d)
-        val top = 46f * d
+        val tableW = min(w * 0.34f, 130f * d)
+        // Room above the top seat for its chip and "First" badge, and below the bottom one for its name.
+        val top = 84f * d
         tableRect.set((w - tableW) / 2, top, (w + tableW) / 2, h - top)
         val off = 30f * d
         seatPath.set(tableRect.left - off, tableRect.top - off, tableRect.right + off, tableRect.bottom + off)
@@ -257,22 +258,12 @@ class TableSeatingView(
         val label = Chips.label(player, if (hasName(player)) name(player) else null)
         canvas.drawText(label, pos.x, pos.y - (chipText.descent() + chipText.ascent()) / 2, chipText)
 
-        // Name outside the chip, away from the table.
-        val text = name(player).let { if (it.length > 11) it.take(10) + "…" else it }
-        val gap = r + 6f * d
+        // Name under the chip (above it for the seats along the top).
+        val text = name(player).let { if (it.length > 10) it.take(9) + "…" else it }
         nameText.alpha = alpha
-        val ax: Float
-        val ay: Float
-        if (abs(normal.x) > 0.6f) {
-            nameText.textAlign = if (normal.x > 0) Paint.Align.LEFT else Paint.Align.RIGHT
-            ax = pos.x + normal.x * gap
-            ay = pos.y + 4f * d
-        } else {
-            nameText.textAlign = Paint.Align.CENTER
-            ax = pos.x + normal.x * gap
-            ay = if (normal.y < 0) pos.y - gap - 2f * d else pos.y + gap + 12f * d
-        }
-        canvas.drawText(text, ax, ay, nameText)
+        nameText.textAlign = Paint.Align.CENTER
+        val ay = if (normal.y < -0.6f) pos.y - r - (if (first || last) 20f else 6f) * d else pos.y + r + 14f * d
+        canvas.drawText(text, pos.x, ay, nameText)
 
         if ((first || last) && !lifted) {
             val badge = context.getString(if (first) R.string.seating_first else R.string.seating_last).uppercase()
