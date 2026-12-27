@@ -70,6 +70,6 @@
     <string name="seating_had_turn">Had their turn</string>
 
     <string name="hints_label">Chancer hints</string>
-    <string name="hints_body">Give the Chancer a very vague clue, like \"Something you might eat\".</string>
+    <string name="hints_body">Give the Chancer a very vague clue, like \"You might find it in a kitchen\".</string>
     <string name="chancer_hint_n">Hint: %1$s</string>
 </resources>
