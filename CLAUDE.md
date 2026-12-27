@@ -10,9 +10,8 @@ The Chancer: a pass-and-play party game for one phone, based on the common
 goes round: each numbered player holds the card to see the secret word and its
 category, except one random player, the Chancer, whose card just says they are
 the Chancer. A player can only pass the phone on after holding the card. Then
-a player opens the discussion (one word each): random in the first round,
-then one seat on each round (`Game.nextStarter`, wraps round the seating), and everyone votes in
-turn on the same screen by tapping a player (not themselves; "Undo last vote"
+whoever got the phone first opens the discussion (one word each), and everyone votes in
+turn, in the same order the phone went round, on the same screen by tapping a player (not themselves; "Undo last vote"
 fixes a mis-tap). The most-voted player is shown as accused; tapping them
 reveals the verdict (green "Caught!" or red "Wrong!" / "Got away!", naming the
 real Chancer), plus the word. A tie goes to one runoff
@@ -23,7 +22,8 @@ Seating: `Game.order` is where everyone sits and the order the phone goes
 round in (reveal and voting); it can change mid-round with the "Seats" button
 (drag and drop, `SeatingDialog`) because people move about. Roles stay with
 player numbers; the next player is the first in the new order who hasn't had
-their turn. Saved as `order` in prefs, also editable from the menu.
+their turn. Each "Play again" starts one seat on (`Game.nextRound` rotates the
+saved order), so the first round starts at the first seat, the next at the second. Saved as `order` in prefs, also editable from the menu.
 
 Chancer hints (menu switch, `hints` pref, off by default): the Chancer's card
 adds one very vague clue for the category from `game/Hints.kt`; a test checks

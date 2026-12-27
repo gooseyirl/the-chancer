@@ -164,13 +164,14 @@ class MainActivity : AppCompatActivity() {
         hideKeyboard()
         if (fromMenu) names.clear()
         val n = savedPlayers
-        val seating = savedSeating
-        // The discussion opener moves on one seat each round (random for the first).
-        val starter = (game ?: lastGame)?.let { Game.nextStarter(it.firstSpeaker, seating) }
+        // Play again: the phone starts one seat on (the reveal and the vote
+        // both go round from there). From the menu: the seating as saved.
+        val seating = if (fromMenu) savedSeating else Game.nextRound(savedSeating)
+        savedSeating = seating
         game = if (topic != null) {
-            Game(n, random, topic, starter = starter, order = seating, hints = hintsOn)
+            Game(n, random, topic, order = seating, hints = hintsOn)
         } else {
-            Game(n, random, starter = starter, order = seating, hints = hintsOn)
+            Game(n, random, order = seating, hints = hintsOn)
         }
         revealed = false
         render()
