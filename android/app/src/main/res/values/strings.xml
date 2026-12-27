@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The Chancer</string>
+    <string name="tagline">One phone. One secret word. One chancer bluffing their way through.</string>
+    <string name="players_label">Players</string>
+    <string name="fewer_players">Fewer players</string>
+    <string name="more_players">More players</string>
+    <string name="start_game">Start game</string>
+    <string name="how_to_play_title">How to play</string>
+    <string name="how_to_play">Pass the phone round. Everyone holds the card to see the secret word, except one player, the Chancer, who doesn\'t know it.\n\nTake turns saying one word linked to the secret. The Chancer has to bluff. Then everyone votes for who they think the Chancer is.</string>
+
+    <string name="player_n">Player %1$d</string>
+    <string name="reveal_prompt">Make sure nobody else is looking, then hold the card.</string>
+    <string name="hold_to_reveal">Hold to reveal</string>
+    <string name="you_are_the_chancer">You\'re the Chancer</string>
+    <string name="chancer_hint">You don\'t know the word. Listen, blend in, and bluff.</string>
+    <string name="the_word_is">The word is</string>
+    <string name="category_n">Category: %1$s</string>
+    <string name="pass_to">Pass to Player %1$d</string>
+    <string name="everyone_ready">Everyone\'s seen it</string>
+
+    <string name="discuss_title">Let the bluffing begin</string>
+    <string name="discuss_body">Player %1$d goes first. Go round the group, each saying one word linked to the secret. Don\'t make it too obvious, the Chancer is listening.</string>
+    <string name="start_voting">Start voting</string>
+
+    <string name="vote_title">Player %1$d, who\'s the Chancer?</string>
+    <string name="runoff_title">Player %1$d, vote again</string>
+    <string name="vote_body">Tap the player you accuse, then pass the phone to Player %1$d.</string>
+    <string name="vote_body_last">Tap the player you accuse. You\'re the last to vote.</string>
+    <string name="undo_vote">Undo last vote</string>
+
+    <string name="tie_title">It\'s a tie</string>
+    <string name="tie_body">%1$s got the same number of votes. Talk it out, then vote again, only between them.</string>
+    <string name="vote_again">Vote again</string>
+    <string name="and">and</string>
+
+    <string name="accused_title">The group accuses</string>
+    <plurals name="votes_n">
+        <item quantity="one">%d vote</item>
+        <item quantity="other">%d votes</item>
+    </plurals>
+    <string name="tap_to_reveal">Tap to see if they\'re the Chancer</string>
+    <string name="no_agreement_title">No agreement</string>
+    <string name="no_agreement_body">The vote tied twice, so nobody is accused. The Chancer gets away with it.</string>
+    <string name="tap_to_reveal_chancer">Tap to reveal the Chancer</string>
+    <string name="caught">Caught! Player %1$d was the Chancer.</string>
+    <string name="innocent">Player %1$d was innocent. The Chancer was Player %2$d.</string>
+    <string name="escaped">The Chancer was Player %1$d.</string>
+    <string name="secret_was">The word was %1$s (%2$s).</string>
+    <string name="play_again">Play again</string>
+    <string name="menu">Menu</string>
+
+    <string name="quit_title">End this game?</string>
+    <string name="quit_body">The round will be lost and you\'ll go back to the menu.</string>
+    <string name="quit_yes">End game</string>
+    <string name="quit_no">Keep playing</string>
+</resources>
