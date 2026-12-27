@@ -17,6 +17,8 @@ class Game(
     val playerCount: Int,
     private val random: Random = Random.Default,
     topic: Topic = Topics.random(random),
+    /** Who opens the discussion; null picks at random. See [nextStarter]. */
+    starter: Int? = null,
 ) {
     init {
         require(playerCount in MIN_PLAYERS..MAX_PLAYERS) { "playerCount $playerCount" }
@@ -35,8 +37,9 @@ class Game(
     val word: String = topic.word
     val imposter: Int = random.nextInt(1, playerCount + 1)
 
-    /** Who opens the discussion, chosen once the reveals are done. */
-    val firstSpeaker: Int = random.nextInt(1, playerCount + 1)
+    /** Who opens the discussion. */
+    val firstSpeaker: Int = starter?.let { ((it - 1).mod(playerCount)) + 1 }
+        ?: random.nextInt(1, playerCount + 1)
 
     var phase: Phase = Phase.REVEAL
         private set
@@ -152,6 +155,9 @@ class Game(
     }
 
     companion object {
+        /** The next round's opener: one on from [previous], wrapping round to Player 1. */
+        fun nextStarter(previous: Int, playerCount: Int): Int = previous.mod(playerCount) + 1
+
         const val MIN_PLAYERS = 3
         const val MAX_PLAYERS = 20
     }

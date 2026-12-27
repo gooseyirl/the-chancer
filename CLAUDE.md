@@ -10,7 +10,8 @@ The Chancer: a pass-and-play party game for one phone, based on the common
 goes round: each numbered player holds the card to see the secret word and its
 category, except one random player, the Chancer, whose card just says they are
 the Chancer. A player can only pass the phone on after holding the card. Then
-a random player opens the discussion (one word each), and everyone votes in
+a player opens the discussion (one word each): random in the first round,
+then one on each round (`Game.nextStarter`, wraps to Player 1), and everyone votes in
 turn on the same screen by tapping a player (not themselves; "Undo last vote"
 fixes a mis-tap). The most-voted player is shown as accused; tapping them
 reveals the verdict (green "Caught!" or red "Wrong!" / "Got away!", naming the

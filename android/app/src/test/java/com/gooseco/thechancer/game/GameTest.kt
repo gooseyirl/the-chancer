@@ -143,6 +143,14 @@ class GameTest {
     }
 
     @Test
+    fun starterMovesOnByOneEachRound() {
+        assertEquals(3, Game(5, Random(1), topic, starter = 3).firstSpeaker)
+        assertEquals(4, Game.nextStarter(3, 5))
+        assertEquals(1, Game.nextStarter(5, 5))
+        assertEquals(2, Game(4, Random(1), topic, starter = 6).firstSpeaker)
+    }
+
+    @Test
     fun topicsAreNonEmptyAndUnique() {
         assertTrue(Topics.categories.size >= 5)
         for ((category, words) in Topics.categories) {
