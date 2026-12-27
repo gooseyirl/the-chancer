@@ -33,6 +33,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var game: Game? = null
 
+    /** The round before a trip to the menu, so the opener keeps rotating. */
+    private var lastGame: Game? = null
+
     /** On the result screen: has the real Chancer been revealed yet? */
     private var revealed = false
 
@@ -129,12 +132,16 @@ class MainActivity : AppCompatActivity() {
             it.clearFocus()
             getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(it.windowToken, 0)
         }
-        game = Game(savedPlayers)
+        val n = savedPlayers
+        // The discussion opener moves on by one each round (random for the first).
+        val starter = (game ?: lastGame)?.let { Game.nextStarter(it.firstSpeaker, n) }
+        game = Game(n, starter = starter)
         revealed = false
         render()
     }
 
     private fun toMenu() {
+        lastGame = game ?: lastGame
         game = null
         render()
     }
