@@ -52,8 +52,14 @@ object Demo {
                                 g.vote(pick)
                             }
                         }
+                        // Most vote for the Chancer; a couple go elsewhere, for "Other votes".
                         "accused", "caught" -> voteAll(g) { v ->
-                            if (v != g.imposter) g.imposter else g.choicesFor(v).first()
+                            val others = g.choicesFor(v).filter { it != g.imposter }
+                            when {
+                                v == g.imposter -> others.last()
+                                g.order.indexOf(v) < 2 -> others.first()
+                                else -> g.imposter
+                            }
                         }
                         "wrong" -> {
                             val innocent = g.order.first { it != g.imposter }
