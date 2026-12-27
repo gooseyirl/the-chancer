@@ -15,7 +15,7 @@ class GameTest {
     private fun revealAll(g: Game) {
         repeat(g.playerCount) {
             g.markSeen()
-            g.nextPlayer()
+            g.passOn()
         }
     }
 
@@ -23,9 +23,9 @@ class GameTest {
     fun exactlyOneImposterAndOthersSeeTheWord() {
         val g = game(6)
         val cards = (1..6).map { g.cardFor(it) }
-        assertEquals(1, cards.count { it == Card.Imposter })
+        assertEquals(1, cards.count { it is Card.Imposter })
         assertEquals(5, cards.count { it == Card.Topic("Food", "Pizza") })
-        assertEquals(Card.Imposter, g.cardFor(g.imposter))
+        assertEquals(Card.Imposter(null), g.cardFor(g.imposter))
     }
 
     @Test
@@ -36,7 +36,7 @@ class GameTest {
 
     @Test(expected = IllegalStateException::class)
     fun cannotPassThePhoneBeforeSeeingTheCard() {
-        game(4).nextPlayer()
+        game(4).passOn()
     }
 
     @Test
@@ -47,7 +47,7 @@ class GameTest {
             assertEquals(p, g.currentPlayer)
             assertFalse(g.currentHasSeen)
             g.markSeen()
-            g.nextPlayer()
+            g.passOn()
         }
         assertEquals(Game.Phase.DISCUSS, g.phase)
     }
@@ -145,9 +145,86 @@ class GameTest {
     @Test
     fun starterMovesOnByOneEachRound() {
         assertEquals(3, Game(5, Random(1), topic, starter = 3).firstSpeaker)
-        assertEquals(4, Game.nextStarter(3, 5))
-        assertEquals(1, Game.nextStarter(5, 5))
+        assertEquals(4, Game.nextStarter(3, listOf(1, 2, 3, 4, 5)))
+        assertEquals(1, Game.nextStarter(5, listOf(1, 2, 3, 4, 5)))
+        assertEquals(2, Game.nextStarter(4, listOf(3, 4, 2, 1)))
+        assertEquals(3, Game.nextStarter(1, listOf(3, 4, 2, 1)))
         assertEquals(2, Game(4, Random(1), topic, starter = 6).firstSpeaker)
+    }
+
+    @Test
+    fun revealFollowsSeatingAndSurvivesReorder() {
+        val g = Game(5, Random(2), topic, order = listOf(3, 1, 5, 2, 4))
+        assertEquals(3, g.currentPlayer)
+        assertEquals(1, g.nextPlayer)
+        g.markSeen(); g.passOn()
+        assertEquals(1, g.currentPlayer)
+        // People swap seats: 4 is now next to 3, and 1 moves to the end.
+        g.reorder(listOf(3, 4, 5, 2, 1))
+        assertEquals(4, g.currentPlayer)
+        assertFalse(g.currentHasSeen)
+        val roles = (1..5).associateWith { g.cardFor(it) }
+        for (p in listOf(4, 5, 2, 1)) {
+            assertEquals(p, g.currentPlayer)
+            g.markSeen(); g.passOn()
+        }
+        assertEquals(Game.Phase.DISCUSS, g.phase)
+        assertEquals(roles, (1..5).associateWith { g.cardFor(it) })
+    }
+
+    @Test
+    fun seenButNotPassedStaysCurrentAfterReorder() {
+        val g = game(4)
+        g.markSeen()
+        g.reorder(listOf(2, 1, 3, 4))
+        // Player 2 hasn't had a turn, so they come first now; 1 waits.
+        assertEquals(2, g.currentPlayer)
+        assertFalse(g.currentHasSeen)
+        g.markSeen(); g.passOn()
+        assertEquals(1, g.currentPlayer)
+        assertTrue(g.currentHasSeen)
+    }
+
+    @Test
+    fun votingFollowsSeatingAndReorder() {
+        val g = Game(4, Random(3), topic, order = listOf(4, 3, 2, 1))
+        revealAll(g)
+        g.startVoting()
+        assertEquals(4, g.currentPlayer)
+        g.vote(1)
+        g.reorder(listOf(4, 1, 2, 3))
+        assertEquals(1, g.currentPlayer)
+        g.vote(4); g.vote(1); g.vote(1)
+        assertEquals(Game.Outcome.Accused(1, 3, g.imposter == 1), g.outcome)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun reorderMustKeepEveryone() {
+        game(4).reorder(listOf(1, 2, 3))
+    }
+
+    @Test
+    fun fitSeatingKeepsOrderAndAddsNewPlayers() {
+        assertEquals(listOf(3, 1, 2, 4), Game.fitSeating(listOf(3, 1, 2), 4))
+        assertEquals(listOf(3, 1, 2), Game.fitSeating(listOf(5, 3, 1, 4, 2), 3))
+        assertEquals(listOf(1, 2, 3), Game.fitSeating(emptyList(), 3))
+    }
+
+    @Test
+    fun hintsOnlyWhenTurnedOn() {
+        val off = Game(4, Random(1), topic)
+        assertEquals(Card.Imposter(null), off.cardFor(off.imposter))
+        val on = Game(4, Random(1), topic, hints = true)
+        val hint = (on.cardFor(on.imposter) as Card.Imposter).hint
+        assertTrue(hint in Hints.byCategory.getValue("Food"))
+        for (category in Topics.categories.keys) {
+            assertTrue(category, Hints.byCategory[category].orEmpty().size >= 3)
+            for (h in Hints.byCategory.getValue(category)) {
+                for (w in Topics.categories.getValue(category)) {
+                    assertFalse("$h gives away $w", h.contains(w, ignoreCase = true))
+                }
+            }
+        }
     }
 
     @Test
