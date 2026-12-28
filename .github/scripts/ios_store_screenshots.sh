@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 # Takes the App Store screenshots in the iOS Simulator, from the Debug build
-# (launch argument -TCDemo <scene> opens a demo round on that screen, see
-# ios/TheChancer/App/Demo.swift).
-# Output: ios/screenshots/iphone/NN-name.png (6.9" or 6.7" iPhone portrait), RGB, no alpha.
-# Needs: APP (path to TheChancer.app for the simulator), PY (python with Pillow).
+# (launch argument "$IOS_DEMO_ARG <scene>" opens a demo scene, see the app's
+# Demo code). $IOS_STORE_SHOTS lists them in store order as file:scene;
+# $IOS_DEVICES says which sets to make (iphone, ipad).
+# Output: ios/screenshots/iphone/NN-name.png (6.9" or 6.7" iPhone portrait)
+#     and ios/screenshots/ipad/NN-name.png   (13" iPad portrait), RGB, no alpha.
+# Needs: APP (path to the .app for the simulator), PY (python with Pillow).
 set -euo pipefail
-BUNDLE=com.gooseco.thechancer
-SCENES="01-word:word 02-chancer:chancer 03-vote:vote 04-caught:caught 05-table:table"
+BUNDLE=$IOS_BUNDLE_ID
+SCENES=$IOS_STORE_SHOTS
+# The store scenes may use their own launch argument (IOS_STORE_ARG).
+ARG=${IOS_STORE_ARG:-$IOS_DEMO_ARG}
+FIRST_SCENE=${SCENES%% *}; FIRST_SCENE=${FIRST_SCENE#*:}; FIRST_SCENE=${FIRST_SCENE%%,*}
+export SHOT_COUNT=$(echo $SCENES | wc -w)
 mkdir -p work
 
 # Device types to try, largest iPhones then 13" iPads, newest first, each with
@@ -32,11 +38,11 @@ for pat in pats:
 ' "$1"
 }
 
-for kind in iphone; do
+for kind in ${IOS_DEVICES:-iphone}; do
   done_kind=0
   while IFS='|' read -r -u 3 TYPE NAME RUNTIME; do
     echo "== $kind: trying $NAME on $RUNTIME"
-    UDID=$(xcrun simctl create "TC store $NAME" "$TYPE" "$RUNTIME") || continue
+    UDID=$(xcrun simctl create "Store $NAME" "$TYPE" "$RUNTIME") || continue
     # One booted simulator at a time, so "booted" means this one.
     xcrun simctl shutdown all >/dev/null 2>&1 || true
     xcrun simctl boot "$UDID"
@@ -45,11 +51,12 @@ for kind in iphone; do
     xcrun simctl install booted "$APP"
     rm -rf "work/$kind"; mkdir -p "work/$kind"
     # Let the status bar override and the first launch settle.
-    xcrun simctl launch booted "$BUNDLE" -TCDemo menu >/dev/null; sleep 5
+    xcrun simctl launch booted "$BUNDLE" "$ARG" "$FIRST_SCENE" >/dev/null; sleep 5
     for pair in $SCENES; do
-      file=${pair%%:*}; scene=${pair#*:}
+      # file:scene, or file:scene,-Flag,value for extra launch arguments
+      file=${pair%%:*}; IFS=, read -r -a args <<< "${pair#*:}"
       xcrun simctl terminate booted "$BUNDLE" 2>/dev/null || true
-      xcrun simctl launch booted "$BUNDLE" -TCDemo "$scene" >/dev/null
+      xcrun simctl launch booted "$BUNDLE" "$ARG" "${args[@]}" >/dev/null
       sleep 6
       xcrun simctl io booted screenshot --type=png "work/$kind/$file.png" 2>/dev/null
     done
