@@ -44,3 +44,7 @@ Thumbs.db
 desktop.ini
 google-services.json
 *.hprof
+
+# Play service account keys
+*service-account*.json
+play-*.json

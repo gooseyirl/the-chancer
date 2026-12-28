@@ -59,6 +59,19 @@ the "Test build" pre-release on every push to main or a claude/ branch
 (`-PtestBuild=true`: `com.gooseco.thechancer.test`, "The Chancer Test",
 signed with a test key cached in Actions). Never commit keys or keystores.
 
+## Releases
+
+See `.github/PLAY_RELEASE_SETUP.md`. `Release to Google Play`
+(`play-release.yml`) signs with the upload key from repo secrets
+(`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+`ANDROID_KEY_PASSWORD`) and uploads with `PLAY_SERVICE_ACCOUNT_JSON`;
+`Promote to production` (`play-promote.yml`) moves a tested internal build to
+production. `Release launch check` plays a whole round on the R8 build in an
+emulator (`.github/scripts/launch_check.sh`, which taps through by button
+text, so keep it in step when button labels change). Bump `versionCode` /
+`versionName` in `android/app/build.gradle.kts` before each release. The repo
+is public: keys and the service account JSON live only in secrets.
+
 Regenerate the launcher icon (felt background, ivory card with the mask) with
 `python3 tools/make_icon.py android/app/src/main/res`; it writes the vector
 drawables and SVGs of the legacy PNG icons to render (e.g. with Playwright).
