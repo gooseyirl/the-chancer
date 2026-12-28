@@ -19,7 +19,7 @@ object Demo {
         if (scene == "menu") return
         a.newGame(fromMenu = true, random = Random(7), topic = Topic("Food", "Pizza"))
         val g = a.currentGame!!
-        listOf("Paul", "Aoife", "Ciarán").forEachIndexed { i, n -> a.setName(i + 1, n) }
+        listOf("Niamh", "Aoife", "Ciarán").forEachIndexed { i, n -> a.setName(i + 1, n) }
 
         when (scene) {
             "cover", "word" -> {
