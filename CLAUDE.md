@@ -67,8 +67,8 @@ Cloud sessions can't build iOS: `iOS build check` (`ios-build.yml`) runs the
 tests on a Mac simulator and prints every `-TCDemo` scene as `SHOT` lines.
 `iOS App Store screenshots` commits the store set to `ios/screenshots/`;
 `iOS App Store upload` archives and uploads (App Store Connect API key in
-secrets `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8`). Listing
-text in `ios/app-store/`. iOS workflows run on `runs-on: xcode-27` and refuse
+secrets `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8`). `iOS App Store listing` pushes the
+listing text in `ios/app-store/` and the screenshots to App Store Connect. iOS workflows run on `runs-on: xcode-27` and refuse
 an older Xcode. Keep `MARKETING_VERSION` equal to Android's `versionName`.
 
 ## Releases
