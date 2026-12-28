@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Finds a view in a uiautomator dump and prints the centre of its bounds as "x y".
 
-  ui_find.py DUMP.xml text PREFIX     first view whose text starts with PREFIX (A|B for either)
-  ui_find.py DUMP.xml vote            first enabled, clickable vote tile (a tile holding "Player N")
+  ui_find.py DUMP.xml text PREFIX     first view whose text or content
+                                      description starts with PREFIX (A|B for either)
+  ui_find.py DUMP.xml vote            first enabled, clickable tile holding "Player N"
 
 Exits 1 when nothing matches.
 """
@@ -22,7 +23,8 @@ def main():
     for node in root.iter("node"):
         if kind == "text":
             prefixes = sys.argv[3].split("|")
-            if any(node.get("text", "").startswith(p) for p in prefixes):
+            labels = (node.get("text", ""), node.get("content-desc", ""))
+            if any(l.startswith(p) for l in labels for p in prefixes if l):
                 print(*centre(node))
                 return
         elif kind == "vote":

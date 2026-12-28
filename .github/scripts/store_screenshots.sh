@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
-# Takes the Play Store phone screenshots on the emulator from the debug build
-# (the same app as release, plus the Demo.kt scenes, which set up a fixed round).
-# Output: android/play/screenshots/phone/NN-name.png at 1080x1920 (9:16).
+# Runs in the emulator job of store-screenshots.yml: takes the Play Store phone
+# screenshots from the debug build (the same app as release, plus the demo
+# scenes, which set up fixed content). $ANDROID_STORE_SHOTS lists them in
+# store order as file:scene, or .github/scripts/app_store_shots.sh takes them.
+# Output: android/play/screenshots/phone/NN-name.png at 1080x1920 (9:16), RGB.
 set -eu
-PKG=com.gooseco.thechancer
+. .github/scripts/android_scenes.sh
 OUT=android/play/screenshots/phone
 mkdir -p "$OUT" work
 rm -f "$OUT"/*.png
@@ -33,23 +35,19 @@ im.save(sys.argv[2], quality=70)
 PY
 }
 
-scene() {
-  adb shell am start -S -W -n "$PKG/.MainActivity" --es demo "$1" >/dev/null
-  sleep 3
-  if [ -z "$(adb shell pidof $PKG)" ]; then
-    echo "::error::The app crashed in scene $1"
-    adb logcat -d -b crash
-    exit 1
-  fi
-}
-
-# Order matters: these are the store's first-to-last screenshots.
-scene word;    shot 01-word
-scene chancer; shot 02-chancer
-scene vote;    shot 03-vote
-scene caught;  shot 04-caught
-scene table;   shot 05-seating
-scene menu;    shot 06-menu
+if [ -f .github/scripts/app_store_shots.sh ]; then
+  # An app whose shots need gestures (drags, taps) takes them itself, with
+  # open_scene, shot and crashed from here.
+  . .github/scripts/app_store_shots.sh
+else
+  for pair in $ANDROID_STORE_SHOTS; do
+    file=${pair%%:*}; scene=${pair#*:}
+    adb logcat -c
+    open_scene "$scene"
+    if crashed "$scene"; then exit 1; fi
+    shot "$file"
+  done
+fi
 
 adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null
 adb shell wm size reset

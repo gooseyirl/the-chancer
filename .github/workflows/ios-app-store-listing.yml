@@ -1,7 +1,8 @@
 # Pushes the App Store listing from the repo to App Store Connect: name,
 # subtitle, privacy URL, categories, age rating, description, keywords,
-# promotional text, support URL (ios/app-store/) and the iPhone screenshots
-# (ios/screenshots/iphone/), for the version given. Also attaches all of it
+# promotional text, support URL (ios/app-store/) and the screenshots
+# (ios/screenshots/iphone/ and ipad/), for the version given. Categories and
+# the age rating come from .github/app.env. Also attaches all of it
 # as the "app-store-listing" artifact for anyone setting the store up by hand.
 # Apple's API doesn't cover App Privacy answers or pricing.
 
@@ -13,7 +14,7 @@ on:
       version:
         description: Version, exactly as in App Store Connect (e.g. 0.1.0)
         required: true
-        default: '0.1.0'
+        default: ''
       push:
         description: Push to App Store Connect (off = only build the artifact)
         type: boolean
@@ -26,12 +27,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
+
       - uses: actions/upload-artifact@v4
         with:
           name: app-store-listing
           path: |
             ios/app-store/
-            ios/screenshots/iphone/
+            ios/screenshots/
 
       - name: Check secrets
         if: inputs.push
@@ -58,5 +62,5 @@ jobs:
           printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/key.p8"
           export KEY_PATH="$RUNNER_TEMP/keys/key.p8"
           pip install --quiet pyjwt cryptography
-          python3 .github/scripts/asc_listing.py com.gooseco.thechancer "$VERSION" ios/app-store ios/screenshots/iphone
+          python3 .github/scripts/asc_listing.py "$IOS_BUNDLE_ID" "$VERSION" ios/app-store ios/screenshots/iphone
           rm -rf "$RUNNER_TEMP/keys"

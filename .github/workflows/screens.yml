@@ -1,4 +1,4 @@
-# Screenshots every screen of the debug build on an emulator (Demo.kt scenes)
+# Screenshots every screen of the debug build on an emulator (its demo scenes, $ANDROID_SCENES in .github/app.env)
 # and prints each as a "SHOT <scene> <base64 jpeg>" log line, so changes to
 # the look can be checked from a cloud session. Also uploads the PNGs.
 
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['android/**', '.github/workflows/screens.yml', '.github/scripts/screens.sh']
+    paths: ['android/**', '.github/workflows/screens.yml', '.github/scripts/screens.sh', '.github/scripts/android_scenes.sh', '.github/scripts/app_scene.sh']
 
 permissions:
   contents: read
@@ -20,7 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+
+      - name: App settings
+        run: bash .github/scripts/load_app_env.sh
 
       - uses: actions/setup-java@v5
         with:
