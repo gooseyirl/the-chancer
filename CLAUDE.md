@@ -71,6 +71,19 @@ secrets `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8`). `iOS App St
 listing text in `ios/app-store/` and the screenshots to App Store Connect. iOS workflows run on `runs-on: xcode-27` and refuse
 an older Xcode. Keep `MARKETING_VERSION` equal to Android's `versionName`.
 
+App Review demo video (standard for every iOS app, answers Guideline 2.1):
+`ios/TheChancerUITests/ReviewDemoUITests.swift` (ReviewDemo scheme only)
+starts on the Home Screen, taps the icon and plays a seeded round (the
+`.github/scripts/app_review_demo.sh` hook sets the `TCSeed` default: 3
+players, Pizza, Player 2 is the Chancer), then How to play and the hints
+switch. `bash .github/scripts/record_ios_review_demo.sh` (with `.github/app.env`
+or `IOS_PROJECT` and `IOS_BUNDLE_ID` set) records it on the newest iPhone Pro
+Max simulator to `ios/review-demo.mp4` (gitignored) and checks H.264, 20 to
+35 s, under 100 MB. `iOS review demo video` does the same in CI on `v*` tags
+and attaches it as an artifact. Answers to Apple's standard review questions
+are in `ios/app-review-notes.txt` (App Review Information > Notes). When
+screens or button labels change, keep the test's taps in step.
+
 ## Releases
 
 See `.github/PLAY_RELEASE_SETUP.md`. `Release to Google Play`

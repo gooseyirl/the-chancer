@@ -1,0 +1,11 @@
+The Chancer is a pass-and-play party word game for 3 to 20 people sharing one iPhone, for friends and families (rated 4+).
+
+Setup and access: no account, login or setup is needed. Open the app, pick the number of players and tap Start game. Each player holds the card to see the secret word; one random player (the Chancer) sees that they are the Chancer instead. Then everyone says one word each and votes on who the Chancer is. A demo video of a full round is attached.
+
+External services and data: none. The app is 100% offline and on-device; it has no network access, no analytics, no ads, and collects no data.
+
+Regional differences: none. The app is identical in all regions.
+
+Regulated industry or protected third-party content: none. The word list is plain words (places, food, animals, jobs, and so on); no third-party images, media or licensed content.
+
+In-App Purchases: none. The app is paid upfront and has no subscriptions or in-app purchases.
