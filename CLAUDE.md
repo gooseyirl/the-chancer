@@ -29,8 +29,10 @@ Chancer hints (menu switch, `hints` pref, off by default): the Chancer's card
 adds one very vague clue for the category from `game/Hints.kt`; a test checks
 no hint contains a word from its category.
 
-- Package `com.gooseco.thechancer`, Android app under `android/` (iOS to follow
-  in `ios/`, mirroring `game/`)
+- Package `com.gooseco.thechancer`, Android app under `android/`, iOS app
+  under `ios/` (SwiftUI, iPhone, iOS 17+, see `ios/README.md`). `ios/TheChancer/Game/`
+  mirrors `game/` file for file: when changing rules, words, hints or screen
+  text, change both apps
 - AGP 9.5.3 with built-in Kotlin 2.4.21, Gradle 9.9.3, compileSdk 37,
   targetSdk 36, minSdk 24. Views + ViewBinding, no Compose
 
@@ -58,6 +60,16 @@ Cloud sessions can't reach dl.google.com, so verify builds with the
 the "Test build" pre-release on every push to main or a claude/ branch
 (`-PtestBuild=true`: `com.gooseco.thechancer.test`, "The Chancer Test",
 signed with a test key cached in Actions). Never commit keys or keystores.
+
+## iOS
+
+Cloud sessions can't build iOS: `iOS build check` (`ios-build.yml`) runs the
+tests on a Mac simulator and prints every `-TCDemo` scene as `SHOT` lines.
+`iOS App Store screenshots` commits the store set to `ios/screenshots/`;
+`iOS App Store upload` archives and uploads (App Store Connect API key in
+secrets `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_P8`). Listing
+text in `ios/app-store/`. iOS workflows run on `runs-on: xcode-27` and refuse
+an older Xcode. Keep `MARKETING_VERSION` equal to Android's `versionName`.
 
 ## Releases
 

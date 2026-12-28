@@ -1,0 +1,17 @@
+The Chancer is a pass-and-play party game for one phone and 3 to 20 players.
+
+Pass the phone round the table. Each player holds the card to see the secret word and its category. Except one: the Chancer, whose card just says they're the Chancer. They don't know the word and have to bluff.
+
+Go round the table, each saying one word linked to the secret. Don't make it too obvious: the Chancer is listening. Then everyone votes, in turn, for who they think the Chancer is.
+
+Tap the accused to find out: Caught! or Wrong!
+
+- 3 to 20 players on one phone, no setup
+- Type your name on your own turn, or just play as Player 1, 2, 3...
+- Move seats mid-game: drag players round the table and everyone keeps their role
+- Each new round the phone starts one seat on
+- Ties go to a runoff between the tied players
+- Optional Chancer hints: a very vague clue to help the Chancer bluff
+- Hundreds of words: places, food, animals, famous people, jobs, sports, objects, fictional characters and countries
+
+No ads. No accounts. No internet needed. Nothing leaves your phone.
