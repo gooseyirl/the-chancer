@@ -51,17 +51,28 @@ below (keystore, service account, secrets) first.
    download the AAB from the run, and upload it by hand under **Testing >
    Internal testing > Create new release**. That registers your upload key
    and the package name.
-4. Fill in the store listing and **App content**: privacy policy URL
+4. Run **Update Play store listing**. It fills in the title, descriptions,
+   icon, feature graphic and phone screenshots from `android/play/`.
+5. Fill in **App content** by hand: privacy policy URL
    (`https://gooseyirl.com/thechancer/privacy.html`), app access (all
    features available without special access), ads (no ads), content rating
    questionnaire, target audience, data safety (no data collected or shared:
    the app has no internet permission), and government apps/financial
-   features (no).
+   features (no). Set the category (Word or Party/Casual) under Store settings.
 
 From then on releases are automatic: bump the version, run **Release to
 Google Play** with destination `google play`, test it from the internal
 track, then run **Promote to production**. Run **Release launch check**
 before promoting: it plays a round on the R8 build in an emulator.
+
+## Store listing and screenshots
+
+The listing lives in `android/play/`: text in `listing/en-US/`, the 512px
+icon and 1024x500 feature graphic (made by `tools/make_store_graphics.py`),
+and the phone screenshots in `screenshots/phone/`. **Store screenshots**
+retakes the screenshots from the real app on an emulator and commits them;
+its run also has every store file to download. **Update Play store listing**
+uploads all of it to Play.
 
 Personal developer accounts created after November 2023 must run a closed
 test with at least 12 testers for 14 days before the first production

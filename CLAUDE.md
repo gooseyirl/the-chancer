@@ -84,6 +84,13 @@ text, so keep it in step when button labels change). Bump `versionCode` /
 `versionName` in `android/app/build.gradle.kts` before each release. The repo
 is public: keys and the service account JSON live only in secrets.
 
+Play listing in `android/play/` (text in `listing/en-US/`, icon, feature
+graphic, `screenshots/phone/`). `Store screenshots` retakes the screenshots
+from the Demo.kt scenes and commits them; `Update Play store listing`
+checks the files on push and uploads them when run by hand. Regenerate the
+icon and feature graphic with `CHROMIUM=<chrome path> python3
+tools/make_store_graphics.py android/play` (needs `pip install playwright`).
+
 Regenerate the launcher icon (felt background, ivory card with the mask) with
 `python3 tools/make_icon.py android/app/src/main/res`; it writes the vector
 drawables and SVGs of the legacy PNG icons to render (e.g. with Playwright).
