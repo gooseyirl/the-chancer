@@ -1,17 +1,22 @@
 # App Store listing text
 
-Copy these into App Store Connect by hand (nothing uploads them).
+The `iOS App Store listing` workflow pushes all of this, plus the iPhone
+screenshots in `ios/screenshots/iphone/`, to App Store Connect, and attaches
+it as the `app-store-listing` artifact (run it with push off to only get the
+artifact). Edit the files here, then run the workflow.
 
 - `name.txt` App name (30 characters max)
 - `subtitle.txt` Subtitle (30 max)
 - `promotional_text.txt` Promotional Text (170 max)
 - `keywords.txt` Keywords (100 max, comma separated)
 - `description.txt` Description
+- `support_url.txt` Support URL
+- `privacy_url.txt` Privacy Policy URL
 
-Other answers App Store Connect asks for:
+Set by the workflow too: categories (Games: Word, Family) and a 4+ age
+rating. Only by hand in App Store Connect (Apple's API can't):
 
-- Privacy Policy URL: https://gooseyirl.com/thechancer/privacy.html
 - App Privacy: Data Not Collected
-- Category: Games, subcategories Word and Family (or Party, if offered)
-- Age rating: no objectionable content (4+)
-- Export compliance: no encryption (already set in Info.plist)
+- Pricing and availability
+
+Export compliance is answered by Info.plist (no encryption).

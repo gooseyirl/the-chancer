@@ -51,4 +51,6 @@ printed as `SHOT <scene> <base64 jpeg>` log lines. Debug builds accept
   `APPSTORE_KEY_P8`. Its `version` input must match the version in App Store
   Connect; the build number is the run number. Keep `MARKETING_VERSION` equal
   to Android's `versionName`.
-- Listing text to paste: `ios/app-store/`.
+- Listing: `iOS App Store listing` (`ios-app-store-listing.yml`) pushes
+  `ios/app-store/` and the screenshots to App Store Connect and attaches them
+  as an artifact.
