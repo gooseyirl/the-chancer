@@ -82,7 +82,18 @@ final class GameController: ObservableObject {
 
     // Menu
 
-    func newGame(fromMenu: Bool, random: Rand = Rand(), topic: Topic? = nil) {
+    func newGame(fromMenu: Bool, random: Rand? = nil, topic: Topic? = nil) {
+        var random = random ?? Rand()
+        var topic = topic
+        #if DEBUG
+        // Debug builds only: the review demo (ReviewDemoUITests) sets the
+        // `TCSeed` default so its round always deals the same cards.
+        let seed = defaults.integer(forKey: "TCSeed")
+        if seed != 0, topic == nil {
+            random = Rand(seed: UInt64(seed))
+            topic = Topic(category: "Food", word: "Pizza")
+        }
+        #endif
         if fromMenu { names.removeAll() }
         // Play again: the phone starts one seat on (the reveal and the vote
         // both go round from there). From the menu: the seating as saved.

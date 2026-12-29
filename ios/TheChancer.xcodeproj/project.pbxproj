@@ -14,11 +14,19 @@
 			remoteGlobalIDString = 3C0000000000000000000101;
 			remoteInfo = TheChancer;
 		};
+		3C0000000000000000000303 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3C0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3C0000000000000000000101;
+			remoteInfo = TheChancer;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		3C0000000000000000000011 /* TheChancer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheChancer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C0000000000000000000012 /* TheChancerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheChancerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C0000000000000000000014 /* TheChancerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheChancerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C0000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -31,6 +39,11 @@
 		3C0000000000000000000022 /* TheChancerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TheChancerTests;
+			sourceTree = "<group>";
+		};
+		3C0000000000000000000023 /* TheChancerUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TheChancerUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,6 +63,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3C0000000000000000000221 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -59,6 +79,7 @@
 				3C0000000000000000000013 /* Info.plist */,
 				3C0000000000000000000021 /* TheChancer */,
 				3C0000000000000000000022 /* TheChancerTests */,
+				3C0000000000000000000023 /* TheChancerUITests */,
 				3C0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -68,6 +89,7 @@
 			children = (
 				3C0000000000000000000011 /* TheChancer.app */,
 				3C0000000000000000000012 /* TheChancerTests.xctest */,
+				3C0000000000000000000014 /* TheChancerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,6 +142,29 @@
 			productReference = 3C0000000000000000000012 /* TheChancerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		3C0000000000000000000103 /* TheChancerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3C0000000000000000000404 /* Build configuration list for PBXNativeTarget "TheChancerUITests" */;
+			buildPhases = (
+				3C0000000000000000000222 /* Sources */,
+				3C0000000000000000000221 /* Frameworks */,
+				3C0000000000000000000223 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3C0000000000000000000304 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				3C0000000000000000000023 /* TheChancerUITests */,
+			);
+			name = TheChancerUITests;
+			packageProductDependencies = (
+			);
+			productName = TheChancerUITests;
+			productReference = 3C0000000000000000000014 /* TheChancerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -134,6 +179,10 @@
 						CreatedOnToolsVersion = 16.0;
 					};
 					3C0000000000000000000102 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 3C0000000000000000000101;
+					};
+					3C0000000000000000000103 = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = 3C0000000000000000000101;
 					};
@@ -155,6 +204,7 @@
 			targets = (
 				3C0000000000000000000101 /* TheChancer */,
 				3C0000000000000000000102 /* TheChancerTests */,
+				3C0000000000000000000103 /* TheChancerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -168,6 +218,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		3C0000000000000000000213 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3C0000000000000000000223 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -191,6 +248,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3C0000000000000000000222 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -198,6 +262,11 @@
 			isa = PBXTargetDependency;
 			target = 3C0000000000000000000101 /* TheChancer */;
 			targetProxy = 3C0000000000000000000301 /* PBXContainerItemProxy */;
+		};
+		3C0000000000000000000304 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3C0000000000000000000101 /* TheChancer */;
+			targetProxy = 3C0000000000000000000303 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -359,6 +428,40 @@
 			};
 			name = Release;
 		};
+		3C0000000000000000000531 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RG72PZGLF9;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gooseco.thechancer.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = TheChancer;
+			};
+			name = Debug;
+		};
+		3C0000000000000000000532 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RG72PZGLF9;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gooseco.thechancer.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = TheChancer;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -385,6 +488,15 @@
 			buildConfigurations = (
 				3C0000000000000000000521 /* Debug */,
 				3C0000000000000000000522 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3C0000000000000000000404 /* Build configuration list for PBXNativeTarget "TheChancerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3C0000000000000000000531 /* Debug */,
+				3C0000000000000000000532 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
